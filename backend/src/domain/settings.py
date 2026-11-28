@@ -3,6 +3,12 @@
 FIELDS = {'temp_c': (-10, 65), 'rh_pct': (0, 100), 'par': (0, 3000)}
 SPLITS = ('train', 'holdout', 'pending')
 COLUMNS = ['reading_id', 'batch_id', 'partition', 'shade_class', *FIELDS]
+# 同一个实测值沿各借用路径分到同一补记上的累计权重不得过半。
+WEIGHT_CAP = 0.5
+WEIGHT_TOLERANCE = 1e-9
+# 已签补记在被上游更新牵连、重算合格前的停借状态。
+SIGNED_ACTIVE = 'active'
+SIGNED_STOPPED = 'stopped'
 PARAMETERS = [
     {'key': 'neighbors', 'label': '邻居数', 'min': 1, 'max': 25, 'default': 5, 'step': 1},
     {'key': 'min_anchors', 'label': '最低已测字段数', 'min': 1, 'max': 2, 'default': 2, 'step': 1},

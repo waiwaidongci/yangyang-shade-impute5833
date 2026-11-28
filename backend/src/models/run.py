@@ -16,3 +16,8 @@ class Run(Base):
     settings: Mapped[dict] = mapped_column(JSON)
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     error: Mapped[str | None] = mapped_column(Text)
+    # 签核前入账的人工更正：{reading_id|field: {value, note, created_at, actor_id}}
+    corrections: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # 签核时刻冻结的正式交班表，旧表此后按原值下载
+    frozen_export: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    recompute_of: Mapped[int | None] = mapped_column(ForeignKey('analysis_runs.id'), nullable=True, index=True)

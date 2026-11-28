@@ -18,3 +18,5 @@ class RunInfo(BaseModel):
     status: RunStatus
     settings: dict
     decision: str | None
+    recompute_of: int | None = None
+    corrections: int = 0

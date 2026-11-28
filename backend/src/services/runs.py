@@ -14,8 +14,11 @@ from src.utils.time import utc_stamp
 
 
 def run_info(run, review):
-    fields = ('id', 'label', 'dataset_id', 'created_at', 'status', 'settings')
-    return {**{key: getattr(run, key) for key in fields}, 'decision': review.decision if review else None}
+    fields = ('id', 'label', 'dataset_id', 'created_at', 'status', 'settings', 'recompute_of')
+    info = {key: getattr(run, key) for key in fields}
+    info['decision'] = review.decision if review else None
+    info['corrections'] = len(run.corrections or {})
+    return info
 
 
 def list_runs(session, actor):
@@ -64,7 +67,9 @@ def export_table(session, run_id, key, actor):
     run, review = get_run(session, run_id, actor)
     if review is None or review.decision != Decision.APPROVED:
         raise HTTPException(409, '复核通过后可下载正式 CSV')
-    for table in run.result['tables']:
+    # 已签核运行导出冻结快照，保证旧交班表照原值下载。
+    source = run.frozen_export or run.result
+    for table in source['tables']:
         if table['key'] == key:
             return table
     raise LookupError('找不到结果表')
